@@ -163,10 +163,14 @@ def attach_local_usage(files, policy, root):
     try:
         # Output is spooled and bounded before decoding. Values/source never
         # enter this output, reports or history. No shell or external diff tools.
-        from drift_gate.adapters.git.client import _git, _working_state
+        from drift_gate.adapters.git.client import (
+            FIXED_GIT_OPTIONS,
+            _git,
+            _working_state,
+        )
         before = (_working_state(root), _git(['diff', '--no-ext-diff', '--no-textconv', 'HEAD', '--'], root))
         with tempfile.TemporaryFile() as output:
-            args = ['git', '-c', 'grep.threads=1', 'grep', '--no-textconv', '-I', '-l', '-z', '-w']
+            args = ['git', *FIXED_GIT_OPTIONS, '-c', 'grep.threads=1', 'grep', '--no-textconv', '-I', '-l', '-z', '-w']
             for key in sorted(keys):
                 args += ['-e', key]
             result = subprocess.run([*args, '--'], cwd=root, stdout=output, stderr=subprocess.DEVNULL, timeout=30)

@@ -19,6 +19,19 @@ STATUS_MAP = {
 }
 
 DEFAULT_MAX_PATCH_BYTES = 256_000
+
+# Display settings from ~/.gitconfig or .git/config change the bytes git prints, and the
+# patch text is what the rules read: `color.ui=always` puts an escape code in front of every
+# `+`/`-` line, so changed lines stop being recognised. They are fixed for every call here.
+# The rest of the user's configuration (safe.directory, core.autocrlf, core.excludesFile …)
+# describes the working tree itself and stays in effect.
+FIXED_GIT_SETTINGS = (
+    'color.ui=false', 'color.diff=false', 'color.grep=false',
+    'diff.noprefix=false', 'diff.mnemonicPrefix=false', 'diff.srcPrefix=a/', 'diff.dstPrefix=b/',
+    'diff.context=3', 'diff.interHunkContext=0', 'diff.algorithm=default',
+    'diff.suppressBlankEmpty=false', 'diff.relative=false', 'diff.submodule=short',
+)
+FIXED_GIT_OPTIONS = tuple(part for setting in FIXED_GIT_SETTINGS for part in ('-c', setting))
 BINARY_SUFFIXES = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".gz",
     ".tar", ".tgz", ".mp4", ".mov", ".avi", ".woff", ".woff2", ".ttf", ".eot",
@@ -129,7 +142,7 @@ def repository_root(cwd=None):
 
 def _git(args: list[str], cwd: Path | None) -> bytes:
     try:
-        return subprocess.check_output(["git", "--literal-pathspecs", *args], cwd=cwd,
+        return subprocess.check_output(["git", "--literal-pathspecs", *FIXED_GIT_OPTIONS, *args], cwd=cwd,
                                        stderr=subprocess.PIPE, timeout=30)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
         raise GitInputError("Git 변경을 읽지 못했습니다. 저장소와 비교 기준을 확인하고 다시 검사해 주세요.") from exc

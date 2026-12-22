@@ -1,5 +1,12 @@
 # Gate와 입력 계약
 
+## 2026-12-23 로컬 Git 수집에서 사용자 표시 설정 분리
+
+- 로컬 GitAdapter(CLI·Desktop·MCP의 작업 트리 검사)와 삭제 키 검색(`git grep`)은 출력 형식을 바꾸는 사용자 Git 설정을 고정값으로 덮어쓴다.
+  대상은 `color.ui`·`color.diff`·`color.grep`·`diff.noprefix`·`diff.mnemonicPrefix`·`diff.srcPrefix`·`diff.dstPrefix`·`diff.context`·`diff.interHunkContext`·`diff.algorithm`·`diff.suppressBlankEmpty`·`diff.relative`·`diff.submodule`이다.
+  이전에는 `color.ui=always`이면 patch의 `+`·`-` 줄 앞에 색상 코드가 붙어 변경 강도를 읽지 못했다. 스키마 변경 위반이 `unmatched`로 빠지거나 주석만 바꾼 변경이 위반이 됐고, `git grep` 결과의 경로도 읽지 못해 아직 쓰는 환경 변수를 문서 잔존으로 판정했다.
+- 작업 트리의 상태를 정하는 설정(`safe.directory`·`core.autocrlf`·`core.excludesFile` 등)은 그대로 따른다. 모든 사용자 설정을 배제하는 고정 객체 경로(S2-b)와 다른 점이다.
+
 ## 2026-10-25 남은 한계 보완과 결정 반영
 
 - JS·TS 의존 그래프는 주석과 module 지정자가 아닌 문자열·template 본문·정규식 literal의 내용을 가린 뒤 import를 찾는다(아래 `scope` 항목).
@@ -418,7 +425,7 @@ Gate는 정책이 요구한 변경과 근거의 충족을 판정한다. 코드 �
 - `check`, `report`, `review`, `self-audit`의 변경 수집 실패는 종료 코드 **2**다. 없는 base, 비저장소, Git timeout을 빈 변경으로 바꾸지 않는다.
 - JSON 모드의 입력 실패는 `{"error":{"code":"input_error","message":"..."}}`다. stderr에도 오류를 쓴다. 정상 빈 `review --format json`은 `review` 객체와 빈 목록을 반환한다.
 - `check`의 규칙 위반 `fail`은 종료 1, `warn/pass`는 종료 0이다. `review --fail-on`은 발견 항목 심각도에 따른 종료 1을 제어한다. 입력 실패 종료 2는 이 설정과 무관하다.
-- 로컬 GitAdapter는 base를 commit으로 확정하고 NUL 구분 경로를 읽는다. 외부 diff/textconv를 끄고 literal pathspec과 호출별 30초 제한을 사용한다. review/self-audit는 이때 수집한 patch를 재사용한다.
+- 로컬 GitAdapter는 base를 commit으로 확정하고 NUL 구분 경로를 읽는다. 외부 diff/textconv와 사용자 표시 설정(색상·prefix·context 등)을 끄고 literal pathspec과 호출별 30초 제한을 사용한다. review/self-audit는 이때 수집한 patch를 재사용한다.
 - 새 파일은 Git index에 추가해야 수집된다. 작업 중인 디스크 전체가 원자적인 snapshot으로 고정되는 기능은 아직 없다.
 - core `run`은 adapter가 로드한 `Policy`를 받는다. `policy_path`만 전달하는 호출은 거부한다.
 

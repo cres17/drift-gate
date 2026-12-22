@@ -144,3 +144,54 @@ def test_git_timeout_is_not_an_empty_diff(tmp_path, monkeypatch):
     def timeout(*args, **kwargs): raise subprocess.TimeoutExpired('git', 30)
     monkeypatch.setattr(subprocess, 'check_output', timeout)
     with pytest.raises(GitInputError): GitAdapter(tmp_path).get_changed_files()
+
+
+# 사용자가 ~/.gitconfig나 저장소에 둘 수 있는 표시 설정. 값은 모두 `git diff` 출력 bytes를 바꾼다.
+DISPLAY_SETTINGS = [
+    ('color.ui', 'always'), ('color.diff', 'always'), ('diff.noprefix', 'true'), ('diff.mnemonicPrefix', 'true'),
+    ('diff.context', '0'), ('diff.interHunkContext', '50'), ('diff.algorithm', 'histogram'),
+    ('diff.suppressBlankEmpty', 'true'),
+]
+
+
+def migration_repository(tmp_path):
+    root = repository(tmp_path)
+    (root / 'db').mkdir()
+    (root / 'db/1.sql').write_text('CREATE TABLE a (id int);\n\nCREATE TABLE b (id int);\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'schema')
+    return root
+
+
+def migration_policy():
+    return Policy.from_dict({'rules': [{'id': 'schema-docs',
+        'when': {'any_changed': ['db/**'], 'min_change_intensity': 'db-schema-change'},
+        'require': {'groups': [{'name': 'schema', 'any_changed': ['docs/schema.md']}]}, 'severity': 'blocker'}]})
+
+
+@pytest.mark.parametrize('key,value', DISPLAY_SETTINGS)
+@pytest.mark.parametrize('after,expected', [
+    ('CREATE TABLE a (id int);\n\nDROP TABLE b;\n', 'fail'),
+    ('-- note\nCREATE TABLE a (id int);\n\nCREATE TABLE b (id int);\n', 'pass'),
+])
+def test_user_display_settings_change_neither_patch_nor_verdict(tmp_path, key, value, after, expected):
+    root = migration_repository(tmp_path)
+    (root / 'db/1.sql').write_text(after)
+    plain = GitAdapter(root).get_changed_files('HEAD')
+    assert run(plain, policy=migration_policy()).result == expected
+    git(root, 'config', key, value)
+    adapter = GitAdapter(root)
+    configured = adapter.get_changed_files('HEAD')
+    assert [file.patch for file in configured] == [file.patch for file in plain]
+    assert run(configured, policy=migration_policy()).result == expected
+
+
+def test_settings_that_describe_the_working_tree_stay_in_effect(tmp_path):
+    root = migration_repository(tmp_path)
+    ignore = tmp_path / 'personal-ignore'
+    ignore.write_text('scratch.txt\npersonal-ignore\n')
+    git(root, 'config', 'core.excludesFile', str(ignore))
+    (root / 'scratch.txt').write_text('local note')
+    adapter = GitAdapter(root)
+    adapter.get_changed_files('HEAD')
+    assert adapter.provenance['untracked_skipped'] == []
