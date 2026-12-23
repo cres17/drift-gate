@@ -30,6 +30,7 @@ FIXED_GIT_SETTINGS = (
     'diff.noprefix=false', 'diff.mnemonicPrefix=false', 'diff.srcPrefix=a/', 'diff.dstPrefix=b/',
     'diff.context=3', 'diff.interHunkContext=0', 'diff.algorithm=default',
     'diff.suppressBlankEmpty=false', 'diff.relative=false', 'diff.submodule=short',
+    'core.quotePath=true',
 )
 FIXED_GIT_OPTIONS = tuple(part for setting in FIXED_GIT_SETTINGS for part in ('-c', setting))
 BINARY_SUFFIXES = {

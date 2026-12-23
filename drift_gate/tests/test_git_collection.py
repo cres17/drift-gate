@@ -186,6 +186,23 @@ def test_user_display_settings_change_neither_patch_nor_verdict(tmp_path, key, v
     assert run(configured, policy=migration_policy()).result == expected
 
 
+def test_quoted_path_setting_does_not_change_the_patch(tmp_path):
+    # 한글 경로를 그대로 보려고 core.quotePath를 끄는 사용자가 많다. patch 머리글의 경로가 달라지면
+    # 같은 변경인데도 입력 해시가 사용자마다 다르다.
+    root = migration_repository(tmp_path)
+    source = root / '설정.txt'
+    source.write_text('before\n', encoding='utf-8')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'settings')
+    source.write_text('after\n', encoding='utf-8')
+    adapters = [GitAdapter(root), GitAdapter(root)]
+    plain = adapters[0].get_changed_files('HEAD')
+    git(root, 'config', 'core.quotePath', 'false')
+    configured = adapters[1].get_changed_files('HEAD')
+    assert [file.patch for file in configured] == [file.patch for file in plain]
+    assert adapters[1].provenance['snapshot_sha256'] == adapters[0].provenance['snapshot_sha256']
+
+
 def test_settings_that_describe_the_working_tree_stay_in_effect(tmp_path):
     root = migration_repository(tmp_path)
     ignore = tmp_path / 'personal-ignore'

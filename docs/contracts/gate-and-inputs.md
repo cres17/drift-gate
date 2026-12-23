@@ -3,7 +3,7 @@
 ## 2026-12-23 로컬 Git 수집에서 사용자 표시 설정 분리
 
 - 로컬 GitAdapter(CLI·Desktop·MCP의 작업 트리 검사)와 삭제 키 검색(`git grep`)은 출력 형식을 바꾸는 사용자 Git 설정을 고정값으로 덮어쓴다.
-  대상은 `color.ui`·`color.diff`·`color.grep`·`diff.noprefix`·`diff.mnemonicPrefix`·`diff.srcPrefix`·`diff.dstPrefix`·`diff.context`·`diff.interHunkContext`·`diff.algorithm`·`diff.suppressBlankEmpty`·`diff.relative`·`diff.submodule`이다.
+  대상은 `color.ui`·`color.diff`·`color.grep`·`diff.noprefix`·`diff.mnemonicPrefix`·`diff.srcPrefix`·`diff.dstPrefix`·`diff.context`·`diff.interHunkContext`·`diff.algorithm`·`diff.suppressBlankEmpty`·`diff.relative`·`diff.submodule`·`core.quotePath`이다.
   이전에는 `color.ui=always`이면 patch의 `+`·`-` 줄 앞에 색상 코드가 붙어 변경 강도를 읽지 못했다. 스키마 변경 위반이 `unmatched`로 빠지거나 주석만 바꾼 변경이 위반이 됐고, `git grep` 결과의 경로도 읽지 못해 아직 쓰는 환경 변수를 문서 잔존으로 판정했다.
 - 작업 트리의 상태를 정하는 설정(`safe.directory`·`core.autocrlf`·`core.excludesFile` 등)은 그대로 따른다. 모든 사용자 설정을 배제하는 고정 객체 경로(S2-b)와 다른 점이다.
 
