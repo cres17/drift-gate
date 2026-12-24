@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>Drift Gate 아키텍처</title>
+<link rel="stylesheet" href="style.css">
+<style>:root { --main:#2f6f5e; --point:#a8641f; --tint:#e6eee9; }</style>
+<section class="arch">
+  <h2>Drift Gate 아키텍처</h2>
+  <p>네 곳에서 불러도 엔진은 하나입니다. 엔진은 파일도 네트워크도 만지지 않습니다.</p>
+  <div class="map" style="height:668px">
+    <div class="zone g" style="left:0px;top:0px;width:1032px;height:128px">실행하는 곳</div>
+    <div class="zone p" style="left:0px;top:180px;width:1032px;height:146px">adapters<small>파일, 프로세스, 네트워크는 여기서만</small></div>
+    <div class="zone " style="left:0px;top:378px;width:1032px;height:156px">core<small>순수 함수, 외부 의존성은 PyYAML 하나</small></div>
+    <div class="zone g" style="left:0px;top:586px;width:1032px;height:82px"></div>
+    <svg class="wire" width="1032" height="668"><defs><marker id="em" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--main)"/></marker><marker id="sm" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--main)"/></marker><marker id="ep" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--point)"/></marker><marker id="sp" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--point)"/></marker><marker id="eg" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#8b93a0"/></marker><marker id="sg" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8b93a0"/></marker></defs>
+      <path d="M516 128 L516 180" fill="none" style="stroke:#8b93a0" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#eg)"/>
+      <path d="M516 326 L516 378" fill="none" style="stroke:var(--point)" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ep)"/>
+      <path d="M252 471 L276 471" fill="none" style="stroke:var(--main)" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#em)"/>
+      <path d="M504 471 L528 471" fill="none" style="stroke:var(--main)" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#em)"/>
+      <path d="M756 471 L780 471" fill="none" style="stroke:var(--main)" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#em)"/>
+      <path d="M894 516 L894 560 L264 560 L264 602" fill="none" style="stroke:var(--main)" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#em)"/>
+      <path d="M894 560 L894 602" fill="none" style="stroke:var(--main)" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#em)"/>
+    </svg>
+    <div class="node " style="left:24px;top:46px;width:228px;height:64px"><b>CLI</b><span class="m">drift-gate check</span></div>
+    <div class="node " style="left:276px;top:46px;width:228px;height:64px"><b>GitHub Action</b><span class="m">action.yml</span></div>
+    <div class="node " style="left:528px;top:46px;width:228px;height:64px"><b>데스크톱 앱</b><span>PySide6 + React 19</span></div>
+    <div class="node " style="left:780px;top:46px;width:228px;height:64px"><b>MCP 서버</b><span>JSON-RPC, stdio</span></div>
+    <div class="node " style="left:24px;top:228px;width:312px;height:80px"><b>변경 수집</b><span class="m">git diff · GitHub REST API</span><span>base와 head의 전체 파일</span></div>
+    <div class="node k" style="left:360px;top:228px;width:312px;height:80px"><i>3</i><b>정책 읽기</b><span class="m">.drift-gate.yml</span><span>검사할 PR이 아니라 base 커밋에서</span></div>
+    <div class="node " style="left:696px;top:228px;width:312px;height:80px"><b>문법 신호 추출</b><span class="m">Tree-sitter</span><span>라우트, 환경 변수, 공개 선언</span></div>
+    <div class="node " style="left:24px;top:426px;width:228px;height:90px"><b>변경 분류</b><span class="m">classify_change_types</span><span>문서만 바뀌면 생략</span></div>
+    <div class="node k" style="left:276px;top:426px;width:228px;height:90px"><i>2</i><b>규칙 평가</b><span class="m">evaluate()</span><span>경로 집합 대조</span></div>
+    <div class="node k" style="left:528px;top:426px;width:228px;height:90px"><i>4</i><b>판단 가능 여부</b><span class="m">undetermined</span><span>모르면 보류</span></div>
+    <div class="node k" style="left:780px;top:426px;width:228px;height:90px"><i>1</i><b>게이트</b><span class="m">decide_gate()</span><span>pass, warn, fail</span></div>
+    <div class="node " style="left:24px;top:602px;width:480px;height:50px"><b>reporters <span class="m">Markdown · JSON · HTML</span></b></div>
+    <div class="node o" style="left:528px;top:602px;width:480px;height:50px"><i>1</i><b>LLM 설명 <span>선택. 판정에는 영향 없음</span></b></div>
+    <div class="tag" style="left:516px;top:154px">같은 요청 형식</div>
+    <div class="tag" style="left:516px;top:352px">run(changed_files, policy)</div>
+    <div class="tag" style="left:580px;top:560px">EvaluationResult</div>
+  </div>
+  <div class="legend"><div><i>1</i>판정과 LLM 분리</div><div><i>2</i>내용 대조</div><div><i>3</i>정책 출처</div><div><i>4</i>판단 보류</div></div>
+</section>
+</html>
