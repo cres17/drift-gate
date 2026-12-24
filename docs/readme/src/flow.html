@@ -12,19 +12,19 @@
 
 <em>+ @router.post(</em>
 <em>+   "/orders/{id}/cancel"</em>
-<em>+ )</em></div></div><h3>바뀐 코드를 읽음</h3><p>새로 생긴 API 주소를 뽑아냄</p></div>
+<em>+ )</em></div></div><h3>바뀐 코드를 읽음</h3><p>Tree-sitter가 추가된 라우트를 추출</p></div>
     <div class="step"><div class="pic"><div class="code">.drift-gate.yml
 
 when:
   app/orders.py
 require:
-  docs/api.md</div></div><h3>걸리는 규칙을 찾음</h3><p>이 파일이 바뀌면 저 문서도</p></div>
+  docs/api.md</div></div><h3>걸리는 규칙을 찾음</h3><p><code>when</code>에 걸리면 <code>require</code>를 평가</p></div>
     <div class="step"><div class="pic"><div class="code">docs/api.md
 
 GET /orders
 
-<u>POST …/cancel 없음</u></div></div><h3>문서 내용과 대조</h3><p>주소가 명세에 적혔는지 확인</p></div>
-    <div class="step"><div class="pic"><img src="evidence.png" style="width:226px;align-self:start;margin-top:14px;border-radius:8px" alt=""></div><h3>판정하고 알려 줌</h3><p>통과, 주의, 수정 필요 중 하나</p></div>
+<u>POST …/cancel 없음</u></div></div><h3>문서 내용과 대조</h3><p>메서드와 경로가 명세에 있는지 집합 비교</p></div>
+    <div class="step"><div class="pic"><img src="evidence.png" style="width:226px;align-self:start;margin-top:14px;border-radius:8px" alt=""></div><h3>판정하고 알려 줌</h3><p><code>pass</code> <code>warn</code> <code>fail</code>과 근거를 출력</p></div>
   </div>
   <div class="lanes" style="grid-template-columns:repeat(4,minmax(0,1fr))">
     <div class="lane c" style="grid-column:span 1"><b>들어오는 곳 넷</b>터미널, GitHub Action, 데스크톱 앱, MCP</div>
