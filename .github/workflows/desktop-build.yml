@@ -199,7 +199,12 @@ jobs:
           rm -rf dmgroot && mkdir dmgroot
           cp -R dist/DriftGate.app dmgroot/
           ln -s /Applications dmgroot/Applications
-          hdiutil create -volname "Cross Agent" -srcfolder dmgroot -ov -format UDZO "DriftGate-${{ matrix.label }}.dmg"
+          # The runner's disk service sometimes answers "Resource busy"; the same command then works.
+          for attempt in 1 2 3; do
+            hdiutil create -volname "Cross Agent" -srcfolder dmgroot -ov -format UDZO "DriftGate-${{ matrix.label }}.dmg" && break
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 15
+          done
       - name: Check the .dmg opens and holds the app
         if: runner.os == 'macOS'
         run: |
