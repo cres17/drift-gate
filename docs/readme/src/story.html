@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>Drift Gate 이야기</title>
+<link rel="stylesheet" href="style.css">
+<style>:root { --main:#2f6f5e; --point:#a8641f; --tint:#e6eee9; }</style>
+<section class="story">
+  <div class="box w3 to">
+    <div class="no"><i>01</i>왜 생긴 문제인가</div>
+    <h2>코드는 바뀌는데<br>문서는 그대로 남음</h2>
+    <p>API를 늘렸는데 명세에는 없고, 환경 변수를 넣었는데 예시 파일에는 없음</p>
+  </div>
+  <div class="box w3">
+    <div class="no"><i>02</i>풀어야 했던 문제</div>
+    <h2>AI에게 맡기니<br>답에 따라 합격이 바뀜</h2>
+    <p>첫 버전은 AI가 규칙을 읽고 판정. 같은 변경 12건에 AI의 답만 바꿔 넣자 <b>12건 모두 합격 여부가 뒤집힘</b></p>
+  </div>
+  <div class="box how w4 to">
+    <div class="no"><i>03</i>어떻게 풀었나</div>
+    <ul>
+      <li><span>1</span><b>판정은 규칙이, 설명만 AI가</b><p>팀이 정책 파일에 적은 규칙으로 판정. AI를 꺼도 결과가 같음</p></li>
+      <li><span>2</span><b>파일이 아니라 내용을 대조</b><p>추가된 API 주소와 환경 변수 이름이 문서에 실제로 있는지 확인</p></li>
+      <li><span>3</span><b>검사받는 쪽이 규칙을 못 바꾸게</b><p>규칙은 PR이 아니라 합칠 대상 브랜치에서 읽음</p></li>
+      <li><span>4</span><b>모르면 모른다고 표시</b><p>해석하지 못한 코드를 통과로 넘기지 않고 보류로 남김</p></li>
+    </ul>
+  </div>
+  <div class="box result w2">
+    <div class="no"><i>04</i>실제 PR로 확인</div>
+    <div class="num"><strong>30건 중 0건</strong><span>문제없는데 막은 PR</span></div>
+    <div class="num"><strong>36건 중 0건</strong><span>사람과 다르게 확정한 규칙</span></div>
+    <div class="num"><strong>30건 중 4건</strong><span>판단을 미룬 PR</span></div>
+    <p class="note">개발에 쓰지 않은 공개 저장소 3곳의 병합된 PR. 검토자 1명. 위반이 없는 표본이라 놓치는 비율은 재지 못함</p>
+  </div>
+</section>
+</html>

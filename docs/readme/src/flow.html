@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>Drift Gate 구조</title>
+<link rel="stylesheet" href="style.css">
+<style>:root { --main:#2f6f5e; --point:#a8641f; --tint:#e6eee9; }</style>
+<section class="flow">
+  <h2>바뀐 코드가 판정을 받기까지</h2>
+  <p>어디서 돌려도 같은 엔진이 판정합니다. AI를 켜든 끄든 판정은 같습니다.</p>
+  <div class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="step"><div class="pic"><div class="code">app/orders.py
+
+<em>+ @router.post(</em>
+<em>+   "/orders/{id}/cancel"</em>
+<em>+ )</em></div></div><h3>바뀐 코드를 읽음</h3><p>새로 생긴 API 주소를 뽑아냄</p></div>
+    <div class="step"><div class="pic"><div class="code">.drift-gate.yml
+
+when:
+  app/orders.py
+require:
+  docs/api.md</div></div><h3>걸리는 규칙을 찾음</h3><p>이 파일이 바뀌면 저 문서도</p></div>
+    <div class="step"><div class="pic"><div class="code">docs/api.md
+
+GET /orders
+
+<u>POST …/cancel 없음</u></div></div><h3>문서 내용과 대조</h3><p>주소가 명세에 적혔는지 확인</p></div>
+    <div class="step"><div class="pic"><img src="evidence.png" style="width:226px;align-self:start;margin-top:14px;border-radius:8px" alt=""></div><h3>판정하고 알려 줌</h3><p>통과, 주의, 수정 필요 중 하나</p></div>
+  </div>
+  <div class="lanes" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="lane c" style="grid-column:span 1"><b>들어오는 곳 넷</b>터미널, GitHub Action, 데스크톱 앱, MCP</div>
+    <div class="lane " style="grid-column:span 2"><b>검사 엔진 하나</b>Python. 문법 분석은 Tree-sitter, 규칙은 YAML</div>
+    <div class="lane b" style="grid-column:span 1"><b>알림</b>PR 댓글과 보고서. AI 설명은 선택</div>
+  </div>
+</section>
+<style>.code u{text-decoration:none;color:#b4541a;background:#fff}</style>
+</html>
