@@ -32,16 +32,19 @@
 
 ## 화면
 
-API를 하나 추가하고 명세를 고치지 않은 예시 저장소를 검사한 모습입니다. 환경 변수는 예시 파일에도 적어서 통과했습니다.
+API를 하나 추가하고 하나 지웠는데 명세는 그대로 둔 예시 저장소를 데스크톱 앱으로 검사한 모습입니다.
 
 <p align="center">
-  <img src="docs/readme/screens/review.webp" width="100%" alt="데스크톱 앱의 검사 결과. API 명세 규칙은 수정 필요, 환경 변수 규칙은 통과">
+  <img src="docs/readme/screens/review.webp" width="100%" alt="데스크톱 앱의 리뷰 화면. 규칙 네 개 가운데 두 개가 수정 필요이고, 오른쪽에 명세에서 빠진 경로와 고치는 방법이 나온다">
 </p>
 
-어떤 규칙으로 검사했는지도 함께 볼 수 있습니다.
-
 <p align="center">
-  <img src="docs/readme/screens/rules.webp" width="100%" alt="데스크톱 앱의 규칙 화면. 검사에 쓴 정책 파일을 보여 준다">
+  <img src="docs/readme/screens/diff.webp" width="49%" alt="바뀐 코드를 근거로 보여 줌. 지운 export 경로와 추가한 cancel 경로가 나란히 보인다">
+  <img src="docs/readme/screens/progress.webp" width="49%" alt="요구사항이 어디까지 됐는지. 기능 여섯 개의 구현 확인, 재확인 필요, 근거 없음 상태">
+</p>
+<p align="center">
+  <img src="docs/readme/screens/impact.webp" width="49%" alt="다시 확인할 기능을 알려 줌. 이번 변경으로 근거가 달라진 기능 두 개">
+  <img src="docs/readme/screens/comment.webp" width="49%" alt="PR에는 댓글로. 걸린 규칙과 고칠 문서, 빠진 경로를 적은 보고서">
 </p>
 
 ## 아키텍처
@@ -122,15 +125,15 @@ drift-gate init --preset api
 drift-gate check --base HEAD
 ```
 
-위 화면에서 쓴 규칙은 이렇게 생겼습니다.
+위 화면에서 쓴 규칙 가운데 하나입니다.
 
 ```yaml
 rules:
   - id: api-contract-sync
     severity: blocker
-    message: API가 바뀌었는데 명세에는 없습니다
+    message: API가 바뀌었는데 명세와 다릅니다
     when:
-      any_changed: ["app/orders.py"]
+      any_changed: ["app/routes/**"]
     require:
       groups:
         - name: API 명세

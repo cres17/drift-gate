@@ -8,7 +8,7 @@
   <h2>바뀐 코드가 판정을 받기까지</h2>
   <p>어디서 돌려도 같은 엔진이 판정합니다. AI를 켜든 끄든 판정은 같습니다.</p>
   <div class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-    <div class="step"><div class="pic"><div class="code">app/orders.py
+    <div class="step"><div class="pic"><div class="code">app/routes/orders.py
 
 <em>+ @router.post(</em>
 <em>+   "/orders/{id}/cancel"</em>
@@ -16,7 +16,7 @@
     <div class="step"><div class="pic"><div class="code">.drift-gate.yml
 
 when:
-  app/orders.py
+  app/routes/**
 require:
   docs/api.md</div></div><h3>걸리는 규칙을 찾음</h3><p><code>when</code>에 걸리면 <code>require</code>를 평가</p></div>
     <div class="step"><div class="pic"><div class="code">docs/api.md
