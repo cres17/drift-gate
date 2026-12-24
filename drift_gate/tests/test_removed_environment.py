@@ -187,6 +187,17 @@ def test_local_desktop_mcp_and_captured_replay(tmp_path, monkeypatch):
     assert 'not-a-secret' not in text
 
 
+@pytest.mark.parametrize('key', ['color.ui', 'color.grep'])
+def test_colored_search_output_still_finds_the_remaining_consumer(tmp_path, key):
+    root = repository(tmp_path)
+    (root / 'src/other.py').write_text(OLD)
+    git(root, 'add', 'src/other.py')
+    git(root, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'other', '--', 'src/other.py')
+    assert scan_repository(root).result.result == 'pass'
+    git(root, 'config', key, 'always')
+    assert scan_repository(root).result.result == 'pass'
+
+
 def test_git_search_failure_is_warning(tmp_path, monkeypatch):
     root = repository(tmp_path)
     def fail(*args, **kwargs):

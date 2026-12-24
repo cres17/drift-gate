@@ -144,3 +144,71 @@ def test_git_timeout_is_not_an_empty_diff(tmp_path, monkeypatch):
     def timeout(*args, **kwargs): raise subprocess.TimeoutExpired('git', 30)
     monkeypatch.setattr(subprocess, 'check_output', timeout)
     with pytest.raises(GitInputError): GitAdapter(tmp_path).get_changed_files()
+
+
+# 사용자가 ~/.gitconfig나 저장소에 둘 수 있는 표시 설정. 값은 모두 `git diff` 출력 bytes를 바꾼다.
+DISPLAY_SETTINGS = [
+    ('color.ui', 'always'), ('color.diff', 'always'), ('diff.noprefix', 'true'), ('diff.mnemonicPrefix', 'true'),
+    ('diff.context', '0'), ('diff.interHunkContext', '50'), ('diff.algorithm', 'histogram'),
+    ('diff.suppressBlankEmpty', 'true'),
+]
+
+
+def migration_repository(tmp_path):
+    root = repository(tmp_path)
+    (root / 'db').mkdir()
+    (root / 'db/1.sql').write_text('CREATE TABLE a (id int);\n\nCREATE TABLE b (id int);\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'schema')
+    return root
+
+
+def migration_policy():
+    return Policy.from_dict({'rules': [{'id': 'schema-docs',
+        'when': {'any_changed': ['db/**'], 'min_change_intensity': 'db-schema-change'},
+        'require': {'groups': [{'name': 'schema', 'any_changed': ['docs/schema.md']}]}, 'severity': 'blocker'}]})
+
+
+@pytest.mark.parametrize('key,value', DISPLAY_SETTINGS)
+@pytest.mark.parametrize('after,expected', [
+    ('CREATE TABLE a (id int);\n\nDROP TABLE b;\n', 'fail'),
+    ('-- note\nCREATE TABLE a (id int);\n\nCREATE TABLE b (id int);\n', 'pass'),
+])
+def test_user_display_settings_change_neither_patch_nor_verdict(tmp_path, key, value, after, expected):
+    root = migration_repository(tmp_path)
+    (root / 'db/1.sql').write_text(after)
+    plain = GitAdapter(root).get_changed_files('HEAD')
+    assert run(plain, policy=migration_policy()).result == expected
+    git(root, 'config', key, value)
+    adapter = GitAdapter(root)
+    configured = adapter.get_changed_files('HEAD')
+    assert [file.patch for file in configured] == [file.patch for file in plain]
+    assert run(configured, policy=migration_policy()).result == expected
+
+
+def test_quoted_path_setting_does_not_change_the_patch(tmp_path):
+    # 한글 경로를 그대로 보려고 core.quotePath를 끄는 사용자가 많다. patch 머리글의 경로가 달라지면
+    # 같은 변경인데도 입력 해시가 사용자마다 다르다.
+    root = migration_repository(tmp_path)
+    source = root / '설정.txt'
+    source.write_text('before\n', encoding='utf-8')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'settings')
+    source.write_text('after\n', encoding='utf-8')
+    adapters = [GitAdapter(root), GitAdapter(root)]
+    plain = adapters[0].get_changed_files('HEAD')
+    git(root, 'config', 'core.quotePath', 'false')
+    configured = adapters[1].get_changed_files('HEAD')
+    assert [file.patch for file in configured] == [file.patch for file in plain]
+    assert adapters[1].provenance['snapshot_sha256'] == adapters[0].provenance['snapshot_sha256']
+
+
+def test_settings_that_describe_the_working_tree_stay_in_effect(tmp_path):
+    root = migration_repository(tmp_path)
+    ignore = tmp_path / 'personal-ignore'
+    ignore.write_text('scratch.txt\npersonal-ignore\n')
+    git(root, 'config', 'core.excludesFile', str(ignore))
+    (root / 'scratch.txt').write_text('local note')
+    adapter = GitAdapter(root)
+    adapter.get_changed_files('HEAD')
+    assert adapter.provenance['untracked_skipped'] == []

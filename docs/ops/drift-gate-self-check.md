@@ -252,3 +252,9 @@ branch protection은 이 세션의 권한으로 조회하지 못했다. 저장�
 ## History rewrites and the CI comparison base
 
 Both CI gates use the exact pull-request base SHA or push event `before` SHA. After an author-history rewrite, that commit can be absent from the fetched branch ancestry. Each gate validates the SHA and fetches that exact object from origin before evaluation. It fails if the object cannot be obtained; it never replaces the base with HEAD, HEAD~1, or an empty diff. Pinned engine and policy validation remain unchanged.
+
+## macOS 디스크 이미지 생성 재시도 (2026-12-24)
+
+`desktop-build.yml`의 macOS 패키지 단계에서 `hdiutil create`가 `Resource busy`로 끝나 Intel 작업이 실패했다. 같은 실행의
+패키지 CLI 검사와 종료 진단은 통과했고, Apple Silicon과 Windows 작업도 통과했다. 이 명령만 15초 간격으로 세 번까지 실행하고,
+모두 실패하면 이전과 같이 빌드를 중단한다. 만든 `.dmg`를 열어 실행하는 검사는 바꾸지 않았다.
